@@ -30,6 +30,21 @@ This project combines Natural Language Processing (NLP), Machine Learning, FastA
 ### Legitimate Message Detection
 ![Legitimate Message Result](screenshots/ham-message-result.png)
 
+## 🏗️ System Architecture
+
+The application follows a modular architecture in which the Streamlit frontend communicates with a FastAPI backend, which handles prediction requests using the trained Machine Learning pipeline.
+
+![Spam Message Detection Architecture](architecture/ml-architecture.png)
+
+### Architecture Components
+
+1. **Streamlit Frontend:** Accepts messages and displays predictions.
+2. **FastAPI Backend:** Handles prediction requests and API responses.
+3. **Preprocessing Module:** Cleans and prepares incoming text.
+4. **TF-IDF Vectorization:** Converts text into numerical features.
+5. **Multinomial Naive Bayes:** Classifies messages as spam or legitimate.
+6. **Prediction Output:** Returns the classification, probability and explanation.
+
 ## 🧠 Machine Learning Workflow
 
 The project follows these steps:
