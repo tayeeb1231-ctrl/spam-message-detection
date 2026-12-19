@@ -36,8 +36,10 @@ This project combines Natural Language Processing (NLP), Machine Learning, FastA
 ![Legitimate Message Result](screenshots/ham-message-result.png)
 
 ## 🏗️ System Architecture
-
-The application follows a modular architecture in which the Streamlit frontend communicates with a FastAPI backend, which handles prediction requests using the trained Machine Learning pipeline.
+The application follows a modular, containerized architecture. 
+The Streamlit frontend communicates with the FastAPI backend through REST APIs.
+The backend processes prediction requests using the trained Machine Learning pipeline.
+Docker Compose manages the frontend and backend containers.
 
 ![Spam Message Detection Architecture](architecture/ml-architecture.png)
 
@@ -84,7 +86,7 @@ The classification threshold is set to **0.30**.
 
 This means the model classifies a message as spam when its predicted spam probability reaches or exceeds the selected threshold.
 
-*Precision and F1-score above are recalculated from the supplied confusion matrix. Confirm them against the original evaluation output.*
+
 
 ## 🏗️ Project Structure
 
