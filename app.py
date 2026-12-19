@@ -4,7 +4,9 @@ import math
 import requests
 import streamlit as st
 
-API_BASE = "http://127.0.0.1:8000"
+import os
+
+API_BASE = os.getenv("API_BASE", "http://127.0.0.1:8000")
 
 SPAM_COLOR = "#FF7A66"
 HAM_COLOR = "#3DD6A0"
