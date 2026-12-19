@@ -1,0 +1,225 @@
+# 🛡️ Spam Message Detector
+
+An end-to-end Machine Learning application that detects whether an SMS or text message is **Spam** or **Ham (Not Spam)**.
+
+The project combines Natural Language Processing (NLP), Machine Learning, FastAPI and Streamlit to provide an interactive spam detection system with probability scores and explainable predictions.
+
+## 🚀 Features
+
+- SMS spam and ham classification.
+- Text preprocessing using NLTK.
+- TF-IDF feature extraction.
+- Multinomial Naive Bayes classification.
+- Probability-based spam detection.
+- Adjustable classification threshold.
+- Explainable predictions highlighting spam-indicating words.
+- REST API built using FastAPI.
+- Interactive web interface built using Streamlit.
+- Batch message prediction.
+- Input validation and API health checking.
+- Recent prediction history.
+
+## 🧠 Machine Learning Workflow
+
+The project follows these steps:
+
+1. **Data Collection:** SMS Spam Collection dataset.
+2. **Text Preprocessing:** Lowercasing, punctuation removal, stop-word removal and Porter stemming.
+3. **Feature Extraction:** TF-IDF vectorization.
+4. **Model Training:** Multinomial Naive Bayes and Logistic Regression comparison.
+5. **Model Evaluation:** Accuracy, precision, recall, F1-score and confusion matrix.
+6. **Threshold Tuning:** Tested different classification thresholds to improve spam detection.
+7. **Model Saving:** Saved the trained pipeline and classification threshold using Joblib.
+
+## 📊 Model Performance
+
+Final evaluation results on the held-out test dataset:
+
+| Metric | Score |
+|---|---:|
+| Accuracy | 98.39% |
+| Spam Precision | 98.89% |
+| Spam Recall | 88.59% |
+| Spam F1-score | 93.47% |
+
+### Confusion Matrix
+
+| | Predicted Ham | Predicted Spam |
+|---|---:|---:|
+| Actual Ham | 965 | 1 |
+| Actual Spam | 17 | 132 |
+
+The classification threshold is set to **0.30**.
+
+## 🏗️ Project Architecture
+
+```text
+spam_message_detection/
+│
+├── dataset/
+│   └── SMSSpamCollection
+│
+├── venv/
+│
+├── app.py
+├── api.py
+├── main.py
+├── predict.py
+├── preprocess.py
+│
+├── spam_model.joblib
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
+
+### File descriptions
+
+| File | Purpose |
+|---|---|
+| `main.py` | Data analysis, model training and evaluation |
+| `preprocess.py` | Text cleaning and preprocessing |
+| `predict.py` | Prediction and explanation functions |
+| `api.py` | FastAPI backend and REST endpoints |
+| `app.py` | Streamlit frontend |
+| `spam_model.joblib` | Saved ML pipeline and threshold |
+| `requirements.txt` | Project dependencies |
+
+## ⚙️ Tech Stack
+
+**Programming Language:** Python
+
+**Machine Learning:** Scikit-learn
+
+**Data Processing:** Pandas, NumPy
+
+**Natural Language Processing:** NLTK
+
+**Feature Extraction:** TF-IDF
+
+**Model:** Multinomial Naive Bayes
+
+**Backend:** FastAPI, Uvicorn
+
+**Frontend:** Streamlit
+
+**Model Serialization:** Joblib
+
+**Version Control:** Git and GitHub
+
+## 💻 Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+```
+
+```bash
+cd spam_message_detection
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+### 3. Activate the environment
+
+Windows:
+
+```powershell
+venv\Scripts\activate
+```
+
+macOS/Linux:
+
+```bash
+source venv/bin/activate
+```
+
+### 4. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 5. Download NLTK stopwords
+
+```bash
+python -c "import nltk; nltk.download('stopwords')"
+```
+
+## ▶️ Running the Application
+
+The application uses two components: FastAPI (backend) and Streamlit (frontend).
+
+### Step 1: Start the FastAPI backend
+
+Open the first terminal:
+
+```bash
+python -m uvicorn api:app --reload
+```
+
+Backend:
+
+```text
+http://127.0.0.1:8000
+```
+
+API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### Step 2: Start the Streamlit frontend
+
+Open a second terminal:
+
+```bash
+streamlit run app.py
+```
+
+The frontend will open in your browser.
+
+## 🔌 API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | API information |
+| GET | `/health` | API health check |
+| POST | `/predict` | Predict a single message |
+| POST | `/predict/batch` | Predict multiple messages |
+| POST | `/explain` | Explain spam-indicating words |
+
+## 📚 Dataset
+
+**SMS Spam Collection Dataset**
+
+Source: UCI Machine Learning Repository.
+
+Dataset statistics:
+
+- Total messages: 5,572
+- Ham messages: 4,825
+- Spam messages: 747
+
+## 🔮 Future Improvements
+
+- Deploy the application online.
+- Add support for email spam detection.
+- Experiment with additional ML algorithms.
+- Improve prediction explanations.
+- Add prediction analytics and visualizations.
+- Explore deep learning-based text classification.
+
+## 👨‍💻 Author
+
+Developed as a hands-on Machine Learning and NLP project to understand the complete workflow of building and deploying an ML application.
+
+---
+
+⭐ If you find this project interesting, consider giving the repository a star!
