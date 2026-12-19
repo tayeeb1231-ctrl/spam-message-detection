@@ -18,8 +18,11 @@ This project combines Natural Language Processing (NLP), Machine Learning, FastA
 - Batch message prediction.
 - Input validation and API health checking.
 - Recent prediction history.
+- Centralized application logging.
+- Automated testing using Pytest.
 - Docker-based application containerization.
 - Separate frontend and backend containers using Docker Compose.
+- Docker container log rotation.
 
 ## 🖥️ Application Screenshots
 
@@ -36,10 +39,12 @@ This project combines Natural Language Processing (NLP), Machine Learning, FastA
 ![Legitimate Message Result](screenshots/ham-message-result.png)
 
 ## 🏗️ System Architecture
-The application follows a modular, containerized architecture. 
-The Streamlit frontend communicates with the FastAPI backend through REST APIs.
-The backend processes prediction requests using the trained Machine Learning pipeline.
-Docker Compose manages the frontend and backend containers.
+
+The application follows a modular, containerized architecture.
+
+The Streamlit frontend communicates with the FastAPI backend through REST APIs. The backend processes prediction requests using the trained Machine Learning pipeline.
+
+Docker Compose manages the frontend and backend containers, while centralized logging helps monitor application activity.
 
 ![Spam Message Detection Architecture](architecture/ml-architecture.png)
 
@@ -51,13 +56,14 @@ Docker Compose manages the frontend and backend containers.
 4. **TF-IDF Vectorization:** Converts text into numerical features.
 5. **Multinomial Naive Bayes:** Classifies messages as spam or legitimate.
 6. **Prediction Output:** Returns the classification, probability, and explanation.
+7. **Logging Module:** Records application events and errors.
 
 ## 🧠 Machine Learning Workflow
 
 The project follows these steps:
 
 1. **Data Collection:** SMS Spam Collection dataset.
-2. **Text Preprocessing:** Lowercasing, punctuation removal, stop-word removal, and Porter stemming.
+2. **Text Preprocessing:** Lowercasing, URL and number replacement, punctuation removal, stop-word removal, and Porter stemming.
 3. **Feature Extraction:** TF-IDF vectorization.
 4. **Model Training:** Machine Learning model training and algorithm comparison.
 5. **Model Evaluation:** Accuracy, precision, recall, F1-score, and confusion matrix.
@@ -71,9 +77,9 @@ Final evaluation results on the held-out test dataset:
 | Metric | Score |
 |---|---:|
 | Accuracy | 98.39% |
-| Spam Precision | 99.25%* |
+| Spam Precision | 99.25% |
 | Spam Recall | 88.59% |
-| Spam F1-score | 93.60%* |
+| Spam F1-score | 93.62% |
 
 ### Confusion Matrix
 
@@ -85,8 +91,6 @@ Final evaluation results on the held-out test dataset:
 The classification threshold is set to **0.30**.
 
 This means the model classifies a message as spam when its predicted spam probability reaches or exceeds the selected threshold.
-
-
 
 ## 🏗️ Project Structure
 
@@ -111,11 +115,14 @@ spam-message-detection/
 │   ├── spam-message-result.png
 │   └── legitimate-message-result.png
 │
+├── tests/
+│
 ├── app.py
 ├── api.py
 ├── main.py
 ├── predict.py
 ├── preprocess.py
+├── logger.py
 │
 ├── spam_model.joblib
 ├── requirements.txt
@@ -123,6 +130,8 @@ spam-message-detection/
 ├── .dockerignore
 └── .gitignore
 ```
+
+**Note:** The `logs/` directory is generated automatically when the application runs. Log files are not intended to be committed to Git.
 
 ### File Descriptions
 
@@ -133,6 +142,7 @@ spam-message-detection/
 | `predict.py` | Prediction and explanation functions |
 | `api.py` | FastAPI backend and REST endpoints |
 | `app.py` | Streamlit frontend |
+| `logger.py` | Centralized application logging |
 | `spam_model.joblib` | Saved ML pipeline and threshold |
 | `requirements.txt` | Project dependencies |
 | `Docker/Dockerfile` | Docker image configuration |
@@ -154,6 +164,8 @@ spam-message-detection/
 | Backend | FastAPI, Uvicorn |
 | Frontend | Streamlit |
 | Model Serialization | Joblib |
+| Testing | Pytest |
+| Logging | Python Logging |
 | Containerization | Docker |
 | Container Orchestration | Docker Compose |
 | Version Control | Git and GitHub |
@@ -275,11 +287,37 @@ docker compose -f Docker/docker-compose.yaml up --build -d
 docker compose -f Docker/docker-compose.yaml ps
 ```
 
+### View container logs
+
+Backend:
+
+```bash
+docker logs spam_backend
+```
+
+Frontend:
+
+```bash
+docker logs spam_frontend
+```
+
 ### Stop the containers
 
 ```bash
 docker compose -f Docker/docker-compose.yaml down
 ```
+
+### Docker Log Rotation
+
+Docker uses the `json-file` logging driver with automatic log rotation.
+
+| Setting | Value |
+|---|---|
+| Logging Driver | json-file |
+| Maximum File Size | 10 MB |
+| Maximum Log Files | 3 |
+
+This configuration helps prevent Docker container logs from growing indefinitely.
 
 ## 🔌 API Endpoints
 
@@ -294,6 +332,50 @@ docker compose -f Docker/docker-compose.yaml down
 Interactive API documentation is available at:
 
 `http://localhost:8000/docs`
+
+## 🧪 Testing
+
+The project uses Pytest for automated testing.
+
+The test suite covers different parts of the application, including:
+
+- Text preprocessing.
+- Message prediction.
+- Prediction explanations.
+- API endpoints.
+- Input validation.
+- Error handling.
+
+### Run Tests
+
+Activate your virtual environment and execute:
+
+```bash
+pytest -v
+```
+
+The current test suite has **24 passing tests**.
+
+## 📝 Application Logging
+
+The application uses Python's built-in logging module to monitor application activity and troubleshoot errors.
+
+Centralized logging is implemented across:
+
+- FastAPI backend.
+- Streamlit frontend.
+- Text preprocessing.
+- Prediction pipeline.
+
+### Log Storage
+
+Application logs are stored in:
+
+```text
+logs/app.log
+```
+
+Log entries include timestamps, severity levels, module names, and descriptive messages.
 
 ## 📚 Dataset
 
@@ -315,12 +397,11 @@ Dataset statistics:
 - Improve prediction explanations.
 - Add advanced prediction analytics and visualizations.
 - Explore deep learning-based text classification.
-- Implement automated testing using Pytest.
 - Set up CI/CD using GitHub Actions.
 
 ## 👨‍💻 Author
 
-Developed as a hands-on Machine Learning and NLP project to understand the complete workflow of building, training, evaluating, and deploying a machine learning application.
+Developed as a hands-on Machine Learning and NLP project to understand the complete workflow of building, training, evaluating, testing, and deploying a machine learning application.
 
 **GitHub:** [tayeeb1231-ctrl](https://github.com/tayeeb1231-ctrl)
 

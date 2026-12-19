@@ -1,12 +1,18 @@
 import html
 import math
 
+from logger import get_logger
+
 import requests
 import streamlit as st
 
 import os
 
 API_BASE = os.getenv("API_BASE", "http://127.0.0.1:8000")
+
+logger = get_logger("frontend")
+
+logger.info("Streamlit frontend initialized.")
 
 SPAM_COLOR = "#FF7A66"
 HAM_COLOR = "#3DD6A0"
@@ -23,12 +29,12 @@ st.set_page_config(
 st.markdown(
     """<style>
     .card {
-        background:#171E2E;
-        border:1px solid #2A3550;
-        border-radius:16px;
-        padding:24px;
-        text-align:center
-    }
+    background:#171E2E;
+    border:1px solid #2A3550;
+    border-radius:16px;
+    padding:24px;
+    text-align:center
+}
     .card .verdict {
         font-size:30px;
         font-weight:700;
@@ -97,12 +103,24 @@ def api_online() -> bool:
     """Check whether the backend is running."""
 
     try:
-        return requests.get(
+        response = requests.get(
             f"{API_BASE}/health",
             timeout=2
-        ).ok
+        )
+
+        if response.ok:
+            logger.debug("Backend health check successful.")
+            return True
+
+        logger.warning(
+            "Backend health check returned status code: %d",
+            response.status_code
+        )
+
+        return False
 
     except requests.exceptions.RequestException:
+        logger.debug("Backend health check failed.")
         return False
 
 
@@ -315,13 +333,23 @@ with left:
         placeholder="Type or paste a message here..."
     )
 
+      # ---------- CHECK MESSAGE ----------
+
     if st.button("Check message", type="primary"):
 
+        logger.info("User requested a message prediction.")
+
         if not message.strip():
+
+            logger.warning("Prediction requested with empty input.")
 
             st.warning("Please enter a message first.")
 
         else:
+
+            # Clear previous results before a new prediction
+            st.session_state.result = None
+            st.session_state.explanation = None
 
             try:
 
@@ -338,10 +366,19 @@ with left:
                         requests.exceptions.RequestException,
                         ValueError
                     ):
+                        logger.warning(
+                            "Optional message explanation could not be generated."
+                        )
                         explanation = None
 
+                # Save successful prediction
                 st.session_state.result = result
                 st.session_state.explanation = explanation
+
+                logger.info(
+                    "Frontend received prediction successfully: %s.",
+                    result["label"]
+                )
 
                 # Save prediction history
                 st.session_state.history.insert(
@@ -370,23 +407,50 @@ with left:
 
             except ValueError as err:
 
+                logger.warning(
+                    "Prediction input/API validation error."
+                )
+
                 st.warning(str(err))
+
+            except requests.exceptions.Timeout:
+
+                logger.error("Frontend API request timed out.")
+
+                st.error(
+                    "The API took too long to respond. Please try again."
+                )
 
             except requests.exceptions.ConnectionError:
 
-                st.error(
-                    "Cannot reach the API. Start it with: "
-                    "python -m uvicorn api:app --reload"
+                logger.error(
+                    "Frontend could not connect to the API."
                 )
 
-            except requests.exceptions.RequestException as err:
+                st.error(
+                    "Cannot reach the API. Please check whether "
+                    "the backend is running."
+                )
 
-                st.error(f"The API returned an error: {err}")
+            except requests.exceptions.RequestException:
 
-            except Exception as err:
+                logger.exception(
+                    "Frontend API communication failed."
+                )
 
-                st.error(f"Unexpected error: {err}")
+                st.error(
+                    "A communication error occurred while contacting the API."
+                )
 
+            except Exception:
+
+                logger.exception(
+                    "Unexpected frontend error."
+                )
+
+                st.error(
+                    "Something unexpected happened. Please try again."
+                )
 
 # ---------- RIGHT COLUMN ----------
 

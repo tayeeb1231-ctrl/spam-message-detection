@@ -4,6 +4,8 @@ import joblib
 
 from preprocess import clean_text
 
+from logger import get_logger
+logger = get_logger("predict")
 
 # ---------- Model Loading ----------
 
@@ -11,6 +13,7 @@ BASE_DIR = Path(__file__).parent
 MODEL_PATH = BASE_DIR / "spam_model.joblib"
 
 if not MODEL_PATH.exists():
+    logger.error("Trained model file not found.")
     raise FileNotFoundError(
         f"Trained model not found: {MODEL_PATH}. "
         "Run main.py first."
@@ -23,33 +26,47 @@ _threshold = _bundle["threshold"]
 
 _spam_index = list(_model.classes_).index("spam")
 
+logger.info("Trained spam detection model loaded successfully.")
+
 
 # ---------- Message Prediction ----------
 
 def predict_message(message: str) -> dict:
 
-    cleaned = clean_text(message)
+    logger.info("Starting message prediction.")
 
-    spam_prob = float(
-        _model.predict_proba([cleaned])[0][_spam_index]
-    )
+    try:
+        cleaned = clean_text(message)
 
-    label = (
-        "spam"
-        if spam_prob >= _threshold
-        else "ham"
-    )
+        spam_prob = float(
+            _model.predict_proba([cleaned])[0][_spam_index]
+        )
 
-    return {
-        "label": label,
-        "spam_probability": round(spam_prob, 4),
-        "threshold": _threshold
-    }
+        label = (
+            "spam"
+            if spam_prob >= _threshold
+            else "ham"
+        )
 
+        result = {
+            "label": label,
+            "spam_probability": round(spam_prob, 4),
+            "threshold": _threshold
+        }
+
+        logger.info("Message prediction completed: %s.", label)
+
+        return result
+
+    except Exception:
+        logger.exception("Message prediction failed.")
+        raise
 
 # ---------- Message Explanation ----------
 
 def explain_message(message: str) -> dict:
+
+    logger.info("Starting message explanation.")
 
     cleaned = clean_text(message)
 
@@ -87,11 +104,12 @@ def explain_message(message: str) -> dict:
         reverse=True
     )
 
+    logger.info("Message explanation completed successfully.")
+
     return {
         "cleaned_text": cleaned,
         "spam_words": spam_words[:5]
     }
-
 
 # ---------- Testing ----------
 
