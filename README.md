@@ -2,7 +2,7 @@
 
 An end-to-end Machine Learning application that detects whether an SMS or text message is **Spam** or **Ham (Not Spam)**.
 
-This project combines Natural Language Processing (NLP), Machine Learning, FastAPI, and Streamlit to provide an interactive spam detection system with probability scores and explainable predictions.
+This project combines Natural Language Processing (NLP), Machine Learning, FastAPI, Streamlit, and Docker to provide an interactive spam detection system with probability scores and explainable predictions.
 
 ## 🚀 Features
 
@@ -18,16 +18,21 @@ This project combines Natural Language Processing (NLP), Machine Learning, FastA
 - Batch message prediction.
 - Input validation and API health checking.
 - Recent prediction history.
+- Docker-based application containerization.
+- Separate frontend and backend containers using Docker Compose.
 
 ## 🖥️ Application Screenshots
 
 ### Application Dashboard
+
 ![Application Dashboard](screenshots/application-dashboard.png)
 
 ### Spam Message Detection
+
 ![Spam Message Result](screenshots/spam-message-result.png)
 
 ### Legitimate Message Detection
+
 ![Legitimate Message Result](screenshots/ham-message-result.png)
 
 ## 🏗️ System Architecture
@@ -43,7 +48,7 @@ The application follows a modular architecture in which the Streamlit frontend c
 3. **Preprocessing Module:** Cleans and prepares incoming text.
 4. **TF-IDF Vectorization:** Converts text into numerical features.
 5. **Multinomial Naive Bayes:** Classifies messages as spam or legitimate.
-6. **Prediction Output:** Returns the classification, probability and explanation.
+6. **Prediction Output:** Returns the classification, probability, and explanation.
 
 ## 🧠 Machine Learning Workflow
 
@@ -64,9 +69,9 @@ Final evaluation results on the held-out test dataset:
 | Metric | Score |
 |---|---:|
 | Accuracy | 98.39% |
-| Spam Precision | 98.89% |
+| Spam Precision | 99.25%* |
 | Spam Recall | 88.59% |
-| Spam F1-score | 93.47% |
+| Spam F1-score | 93.60%* |
 
 ### Confusion Matrix
 
@@ -79,7 +84,9 @@ The classification threshold is set to **0.30**.
 
 This means the model classifies a message as spam when its predicted spam probability reaches or exceeds the selected threshold.
 
-## 🏗️ Project Architecture
+*Precision and F1-score above are recalculated from the supplied confusion matrix. Confirm them against the original evaluation output.*
+
+## 🏗️ Project Structure
 
 ```text
 spam-message-detection/
@@ -87,8 +94,20 @@ spam-message-detection/
 ├── .streamlit/
 │   └── config.toml
 │
+├── architecture/
+│   └── ml-architecture.png
+│
+├── Docker/
+│   ├── Dockerfile
+│   └── docker-compose.yaml
+│
 ├── dataset/
 │   └── SMSSpamCollection
+│
+├── screenshots/
+│   ├── application-dashboard.png
+│   ├── spam-message-result.png
+│   └── legitimate-message-result.png
 │
 ├── app.py
 ├── api.py
@@ -99,6 +118,7 @@ spam-message-detection/
 ├── spam_model.joblib
 ├── requirements.txt
 ├── README.md
+├── .dockerignore
 └── .gitignore
 ```
 
@@ -113,7 +133,10 @@ spam-message-detection/
 | `app.py` | Streamlit frontend |
 | `spam_model.joblib` | Saved ML pipeline and threshold |
 | `requirements.txt` | Project dependencies |
+| `Docker/Dockerfile` | Docker image configuration |
+| `Docker/docker-compose.yaml` | Frontend and backend container configuration |
 | `.streamlit/config.toml` | Streamlit theme configuration |
+| `.dockerignore` | Specifies files excluded from Docker builds |
 | `.gitignore` | Specifies files Git should ignore |
 
 ## ⚙️ Tech Stack
@@ -129,6 +152,8 @@ spam-message-detection/
 | Backend | FastAPI, Uvicorn |
 | Frontend | Streamlit |
 | Model Serialization | Joblib |
+| Containerization | Docker |
+| Container Orchestration | Docker Compose |
 | Version Control | Git and GitHub |
 
 ## 💻 Installation and Setup
@@ -177,7 +202,7 @@ pip install -r requirements.txt
 python -c "import nltk; nltk.download('stopwords')"
 ```
 
-## ▶️ Running the Application
+## ▶️ Running the Application Locally
 
 The application consists of two components: FastAPI (backend) and Streamlit (frontend).
 
@@ -215,6 +240,45 @@ The application will open in your browser.
 
 **Note:** The trained model file (`spam_model.joblib`) must be present in the project directory before starting the application. If you need to generate it, run the training script first.
 
+## 🐳 Running with Docker
+
+The application supports Docker containerization using Docker Compose.
+
+Docker allows the frontend and backend to run in separate containers.
+
+### Prerequisites
+
+- Docker Desktop
+- Docker Compose
+
+### Start the application
+
+Run the following command from the project root directory:
+
+```bash
+docker compose -f Docker/docker-compose.yaml up --build -d
+```
+
+### Access the application
+
+| Component | URL |
+|---|---|
+| Streamlit Frontend | http://localhost:8501 |
+| FastAPI Backend | http://localhost:8000 |
+| API Documentation | http://localhost:8000/docs |
+
+### Check running containers
+
+```bash
+docker compose -f Docker/docker-compose.yaml ps
+```
+
+### Stop the containers
+
+```bash
+docker compose -f Docker/docker-compose.yaml down
+```
+
 ## 🔌 API Endpoints
 
 | Method | Endpoint | Description |
@@ -224,6 +288,10 @@ The application will open in your browser.
 | POST | `/predict` | Predict a single message |
 | POST | `/predict/batch` | Predict multiple messages |
 | POST | `/explain` | Explain spam-indicating words |
+
+Interactive API documentation is available at:
+
+`http://localhost:8000/docs`
 
 ## 📚 Dataset
 
@@ -239,12 +307,14 @@ Dataset statistics:
 
 ## 🔮 Future Improvements
 
-- Deploy the application online.
+- Deploy the application to a cloud platform.
 - Add support for email spam detection.
 - Experiment with additional ML algorithms.
 - Improve prediction explanations.
-- Add prediction analytics and visualizations.
+- Add advanced prediction analytics and visualizations.
 - Explore deep learning-based text classification.
+- Implement automated testing using Pytest.
+- Set up CI/CD using GitHub Actions.
 
 ## 👨‍💻 Author
 

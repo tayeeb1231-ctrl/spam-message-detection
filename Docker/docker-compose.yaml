@@ -1,14 +1,18 @@
 services:
 
   backend:
-    build: .
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile
     container_name: spam_backend
     command: uvicorn api:app --host 0.0.0.0 --port 8000
     ports:
       - "8000:8000"
 
   frontend:
-    build: .
+    build:
+      context: ..
+      dockerfile: Docker/Dockerfile
     container_name: spam_frontend
     command: streamlit run app.py --server.address 0.0.0.0 --server.port 8501
     ports:
@@ -17,4 +21,3 @@ services:
       API_BASE: http://backend:8000
     depends_on:
       - backend
-      
