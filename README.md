@@ -2,7 +2,7 @@
 
 An end-to-end Machine Learning application that detects whether an SMS or text message is **Spam** or **Ham (Not Spam)**.
 
-The project combines Natural Language Processing (NLP), Machine Learning, FastAPI and Streamlit to provide an interactive spam detection system with probability scores and explainable predictions.
+This project combines Natural Language Processing (NLP), Machine Learning, FastAPI, and Streamlit to provide an interactive spam detection system with probability scores and explainable predictions.
 
 ## 🚀 Features
 
@@ -24,12 +24,12 @@ The project combines Natural Language Processing (NLP), Machine Learning, FastAP
 The project follows these steps:
 
 1. **Data Collection:** SMS Spam Collection dataset.
-2. **Text Preprocessing:** Lowercasing, punctuation removal, stop-word removal and Porter stemming.
+2. **Text Preprocessing:** Lowercasing, punctuation removal, stop-word removal, and Porter stemming.
 3. **Feature Extraction:** TF-IDF vectorization.
-4. **Model Training:** Multinomial Naive Bayes and Logistic Regression comparison.
-5. **Model Evaluation:** Accuracy, precision, recall, F1-score and confusion matrix.
+4. **Model Training:** Machine Learning model training and algorithm comparison.
+5. **Model Evaluation:** Accuracy, precision, recall, F1-score, and confusion matrix.
 6. **Threshold Tuning:** Tested different classification thresholds to improve spam detection.
-7. **Model Saving:** Saved the trained pipeline and classification threshold using Joblib.
+7. **Model Saving:** Saved the trained model pipeline and classification threshold using Joblib.
 
 ## 📊 Model Performance
 
@@ -51,15 +51,18 @@ Final evaluation results on the held-out test dataset:
 
 The classification threshold is set to **0.30**.
 
+This means the model classifies a message as spam when its predicted spam probability reaches or exceeds the selected threshold.
+
 ## 🏗️ Project Architecture
 
 ```text
-spam_message_detection/
+spam-message-detection/
+│
+├── .streamlit/
+│   └── config.toml
 │
 ├── dataset/
 │   └── SMSSpamCollection
-│
-├── venv/
 │
 ├── app.py
 ├── api.py
@@ -73,79 +76,76 @@ spam_message_detection/
 └── .gitignore
 ```
 
-### File descriptions
+### File Descriptions
 
 | File | Purpose |
 |---|---|
-| `main.py` | Data analysis, model training and evaluation |
+| `main.py` | Data analysis, model training, and evaluation |
 | `preprocess.py` | Text cleaning and preprocessing |
 | `predict.py` | Prediction and explanation functions |
 | `api.py` | FastAPI backend and REST endpoints |
 | `app.py` | Streamlit frontend |
 | `spam_model.joblib` | Saved ML pipeline and threshold |
 | `requirements.txt` | Project dependencies |
+| `.streamlit/config.toml` | Streamlit theme configuration |
+| `.gitignore` | Specifies files Git should ignore |
 
 ## ⚙️ Tech Stack
 
-**Programming Language:** Python
-
-**Machine Learning:** Scikit-learn
-
-**Data Processing:** Pandas, NumPy
-
-**Natural Language Processing:** NLTK
-
-**Feature Extraction:** TF-IDF
-
-**Model:** Multinomial Naive Bayes
-
-**Backend:** FastAPI, Uvicorn
-
-**Frontend:** Streamlit
-
-**Model Serialization:** Joblib
-
-**Version Control:** Git and GitHub
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Machine Learning | Scikit-learn |
+| Data Processing | Pandas, NumPy |
+| Natural Language Processing | NLTK |
+| Feature Extraction | TF-IDF |
+| Classification Model | Multinomial Naive Bayes |
+| Backend | FastAPI, Uvicorn |
+| Frontend | Streamlit |
+| Model Serialization | Joblib |
+| Version Control | Git and GitHub |
 
 ## 💻 Installation and Setup
 
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/tayeeb1231-ctrl/spam-message-detection.git
 ```
+
+### 2. Navigate to the project directory
 
 ```bash
-cd spam_message_detection
+cd spam-message-detection
 ```
 
-### 2. Create a virtual environment
+### 3. Create a virtual environment
 
 ```bash
 python -m venv venv
 ```
 
-### 3. Activate the environment
+### 4. Activate the environment
 
-Windows:
+**Windows PowerShell:**
 
 ```powershell
-venv\Scripts\activate
+.\venv\Scripts\Activate.ps1
 ```
 
-macOS/Linux:
+**macOS/Linux:**
 
 ```bash
 source venv/bin/activate
 ```
 
-### 4. Install dependencies
+### 5. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5. Download NLTK stopwords
+### 6. Download NLTK stopwords
 
 ```bash
 python -c "import nltk; nltk.download('stopwords')"
@@ -153,7 +153,9 @@ python -c "import nltk; nltk.download('stopwords')"
 
 ## ▶️ Running the Application
 
-The application uses two components: FastAPI (backend) and Streamlit (frontend).
+The application consists of two components: FastAPI (backend) and Streamlit (frontend).
+
+Both must be running simultaneously.
 
 ### Step 1: Start the FastAPI backend
 
@@ -163,13 +165,13 @@ Open the first terminal:
 python -m uvicorn api:app --reload
 ```
 
-Backend:
+Backend URL:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-API documentation:
+Interactive API documentation:
 
 ```text
 http://127.0.0.1:8000/docs
@@ -177,13 +179,15 @@ http://127.0.0.1:8000/docs
 
 ### Step 2: Start the Streamlit frontend
 
-Open a second terminal:
+Open a second terminal, activate the virtual environment, and execute:
 
 ```bash
 streamlit run app.py
 ```
 
-The frontend will open in your browser.
+The application will open in your browser.
+
+**Note:** The trained model file (`spam_model.joblib`) must be present in the project directory before starting the application. If you need to generate it, run the training script first.
 
 ## 🔌 API Endpoints
 
@@ -218,8 +222,10 @@ Dataset statistics:
 
 ## 👨‍💻 Author
 
-Developed as a hands-on Machine Learning and NLP project to understand the complete workflow of building and deploying an ML application.
+Developed as a hands-on Machine Learning and NLP project to understand the complete workflow of building, training, evaluating, and deploying a machine learning application.
+
+**GitHub:** [tayeeb1231-ctrl](https://github.com/tayeeb1231-ctrl)
 
 ---
 
-⭐ If you find this project interesting, consider giving the repository a star!
+If you find this project useful, consider giving the repository a ⭐.
