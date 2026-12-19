@@ -19,6 +19,17 @@ This project combines Natural Language Processing (NLP), Machine Learning, FastA
 - Input validation and API health checking.
 - Recent prediction history.
 
+## 🖥️ Application Screenshots
+
+### Application Dashboard
+![Application Dashboard](screenshots/application-dashboard.png)
+
+### Spam Message Detection
+![Spam Message Result](screenshots/spam-message-result.png)
+
+### Legitimate Message Detection
+![Legitimate Message Result](screenshots/ham-message-result.png)
+
 ## 🧠 Machine Learning Workflow
 
 The project follows these steps:
