@@ -1,47 +1,68 @@
+
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
+
 from logger import get_logger
 from predict import predict_message, explain_message
 
-app = FastAPI(
-    title="Spam Detection API",
-    description="Classifies SMS messages as spam or ham using TF-IDF + Naive Bayes.",
-    version="1.0",
-)
 
 logger = get_logger("api")
 
-# Allow a browser frontend (React/Vite/plain HTML dev servers) to call this API
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:5173"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("Spam Detection API started.")
+    yield
+    logger.info("Spam Detection API stopped.")
+
+
+app = FastAPI(
+    title="Spam Detection API",
+    description="API for classifying SMS messages as spam or ham.",
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
 
-# ---------- Request / response schemas ----------
+
+# Allow requests from the local Streamlit frontend.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:8501",
+        "http://127.0.0.1:8501",
+    ],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+
 class MessageIn(BaseModel):
-    message: str = Field(..., min_length=1, max_length=5000)
+    message: str = Field(min_length=1, max_length=5000)
 
     @field_validator("message")
     @classmethod
-    def not_blank(cls, v: str) -> str:
-        if not v.strip():
+    def validate_message(cls, value: str) -> str:
+        if not value.strip():
             raise ValueError("Message cannot be blank.")
-        return v
+
+        return value
 
 
 class BatchIn(BaseModel):
-    messages: list[str] = Field(..., min_length=1, max_length=100)
+    messages: list[str] = Field(min_length=1, max_length=100)
 
     @field_validator("messages")
     @classmethod
-    def no_blank_items(cls, v: list[str]) -> list[str]:
-        if any(not m.strip() for m in v):
+    def validate_messages(cls, values: list[str]) -> list[str]:
+        if any(not message.strip() for message in values):
             raise ValueError("Messages cannot contain blank items.")
-        return v
+
+        return values
 
 
 class PredictionOut(BaseModel):
@@ -50,69 +71,43 @@ class PredictionOut(BaseModel):
     threshold: float
 
 
-# ---------- Endpoints ----------
-
-@app.on_event("startup")
-def startup_event():
-    logger.info("Spam Detection API started successfully.")
-
-
 @app.get("/")
 def root():
-    logger.info("Root endpoint accessed.")
-    return {"service": "Spam Detection API", "docs": "/docs"}
+    return {
+        "service": "Spam Detection API",
+        "docs": "/docs",
+    }
 
 
 @app.get("/health")
 def health():
-    logger.info("Health check requested.")
     return {"status": "ok"}
 
 
 @app.post("/predict", response_model=PredictionOut)
 def predict(payload: MessageIn):
-    logger.info("Single-message prediction requested.")
+    logger.info("Processing single-message prediction.")
 
-    try:
-        result = predict_message(payload.message)
-        logger.info("Single-message prediction completed successfully.")
-        return result
+    result = predict_message(payload.message)
 
-    except Exception:
-        logger.exception("Single-message prediction failed.")
-        raise
+    return result
 
 
 @app.post("/predict/batch", response_model=list[PredictionOut])
 def predict_batch(payload: BatchIn):
     logger.info(
-        "Batch prediction requested. Number of messages: %d",
-        len(payload.messages)
+        "Processing batch prediction for %d messages.",
+        len(payload.messages),
     )
 
-    try:
-        results = [
-            predict_message(message)
-            for message in payload.messages
-        ]
-
-        logger.info("Batch prediction completed successfully.")
-        return results
-
-    except Exception:
-        logger.exception("Batch prediction failed.")
-        raise
+    return [
+        predict_message(message)
+        for message in payload.messages
+    ]
 
 
 @app.post("/explain")
 def explain(payload: MessageIn):
-    logger.info("Message explanation requested.")
+    logger.info("Generating message explanation.")
 
-    try:
-        result = explain_message(payload.message)
-        logger.info("Message explanation completed successfully.")
-        return result
-
-    except Exception:
-        logger.exception("Message explanation failed.")
-        raise
+    return explain_message(payload.message)
